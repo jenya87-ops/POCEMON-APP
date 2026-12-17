@@ -4,13 +4,16 @@ const quickActions = [
   {
     href: "/add",
     emoji: "📸",
+    image: "",
     title: "סרוק או הוסף קלף",
     desc: "צלם קלף וה-AI יזהה את השם, הסט, המחיר והתמונה!",
     style: "from-amber-300 to-yellow-400 border-amber-500",
   },
   {
     href: "/collection",
-    emoji: "🃏",
+    emoji: "",
+    image:
+      "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/150.png",
     title: "האוסף שלי",
     desc: "כל הקלפים של ירדן במקום אחד עם חיפוש, תמונות ושווי!",
     style: "from-sky-300 to-blue-400 border-blue-600",
@@ -18,6 +21,7 @@ const quickActions = [
   {
     href: "/wishlist",
     emoji: "⭐",
+    image: "",
     title: "רשימת משאלות",
     desc: "הקלפים הכי מגניבים שירדן רוצה להשיג בהמשך!",
     style: "from-rose-300 to-red-400 border-red-600",
@@ -52,7 +56,15 @@ export default function HomePage() {
             href={card.href}
             className={`rounded-3xl border-4 bg-gradient-to-b p-6 text-center shadow-lg transition hover:-translate-y-1.5 hover:shadow-xl ${card.style}`}
           >
-            <div className="text-5xl drop-shadow">{card.emoji}</div>
+            {card.image ? (
+              <img
+                src={card.image}
+                alt={card.title}
+                className="mx-auto h-20 w-20 object-contain drop-shadow-md"
+              />
+            ) : (
+              <div className="text-5xl drop-shadow">{card.emoji}</div>
+            )}
             <h2 className="mt-3 text-xl font-black text-slate-900">
               {card.title}
             </h2>
