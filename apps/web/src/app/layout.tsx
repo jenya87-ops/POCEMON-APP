@@ -3,15 +3,15 @@ import Link from "next/link";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "מנהל אוסף קלפי פוקימון",
-  description: "ניהול ומעקב אחרי אוסף קלפי פוקימון אישי בענן",
+  title: "פוקי-אוסף | מנהל קלפי פוקימון",
+  description: "האוסף האישי של קלפי פוקימון עם סורק AI חכם",
 };
 
 const navItems = [
   { href: "/", label: "בית" },
   { href: "/collection", label: "האוסף שלי" },
-  { href: "/add", label: "הוספת קלף" },
-  { href: "/wishlist", label: "רשימת משאלות" },
+  { href: "/add", label: "סריקה והוספה" },
+  { href: "/wishlist", label: "משאלות" },
 ];
 
 export default function RootLayout({
@@ -21,18 +21,27 @@ export default function RootLayout({
 }) {
   return (
     <html lang="he" dir="rtl">
-      <body className="min-h-screen bg-slate-950 text-slate-100 antialiased">
-        <header className="sticky top-0 z-10 border-b border-slate-800 bg-slate-900/90 backdrop-blur">
-          <nav className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-            <Link href="/" className="text-lg font-bold text-amber-400">
-              אוסף פוקימון
+      <body className="min-h-screen bg-gradient-to-b from-sky-100 via-blue-50 to-amber-50 text-slate-900 antialiased">
+        <header className="sticky top-0 z-10 border-b-4 border-amber-400 bg-red-600 shadow-md">
+          <nav className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+            <Link
+              href="/"
+              className="flex items-center gap-2 text-xl font-black text-white drop-shadow"
+            >
+              <svg viewBox="0 0 32 32" className="h-8 w-8" aria-hidden="true">
+                <circle cx="16" cy="16" r="15" fill="#fff" stroke="#1e293b" strokeWidth="2" />
+                <path d="M1 16a15 15 0 0 1 30 0z" fill="#ef4444" stroke="#1e293b" strokeWidth="2" />
+                <rect x="1" y="14" width="30" height="4" fill="#1e293b" />
+                <circle cx="16" cy="16" r="5" fill="#fff" stroke="#1e293b" strokeWidth="2.5" />
+              </svg>
+              <span>פוקי-אוסף</span>
             </Link>
-            <div className="flex items-center gap-4 text-sm">
+            <div className="flex flex-wrap items-center gap-2 text-sm font-bold">
               {navItems.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="text-slate-300 transition hover:text-white"
+                  className="rounded-full bg-white/95 px-4 py-1.5 text-slate-900 shadow-sm transition hover:bg-amber-300"
                 >
                   {item.label}
                 </Link>
