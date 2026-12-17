@@ -2,50 +2,46 @@
 
 import Link from "next/link";
 import { useState } from "react";
-
-type CardItem = {
-  id: string;
-  name: string;
-  set: string;
-  number: string;
-  rarity: string;
-  condition: string;
-  quantity: number;
-};
-
-const STORAGE_KEY = "pokemon-cards";
+import { supabase } from "@/lib/supabase";
 
 export default function AddCardPage() {
   const [name, setName] = useState("");
-  const [set, setSet] = useState("");
-  const [number, setNumber] = useState("");
+  const [setName, setSetName] = useState("");
+  const [cardNumber, setCardNumber] = useState("");
   const [rarity, setRarity] = useState("Common");
   const [condition, setCondition] = useState("Near Mint");
   const [quantity, setQuantity] = useState(1);
+  const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!name.trim()) return;
 
-    const newCard: CardItem = {
-      id: Date.now().toString(),
+    setSaving(true);
+    setSaved(false);
+    setError(null);
+
+    const { error: insertError } = await supabase.from("cards").insert({
       name: name.trim(),
-      set: set.trim(),
-      number: number.trim(),
+      set_name: setName.trim(),
+      card_number: cardNumber.trim(),
       rarity,
       condition,
       quantity: Math.max(1, quantity),
-    };
+    });
 
-    const existing: CardItem[] = JSON.parse(
-      localStorage.getItem(STORAGE_KEY) || "[]"
-    );
-    localStorage.setItem(STORAGE_KEY, JSON.stringify([newCard, ...existing]));
+    setSaving(false);
+
+    if (insertError) {
+      setError(insertError.message);
+      return;
+    }
 
     setName("");
-    setSet("");
-    setNumber("");
+    setSetName("");
+    setCardNumber("");
     setQuantity(1);
     setSaved(true);
   }
@@ -56,10 +52,16 @@ export default function AddCardPage() {
 
       {saved && (
         <div className="rounded-lg border border-emerald-700 bg-emerald-950/60 p-3 text-sm text-emerald-200">
-          הקלף נוסף בהצלחה!{" "}
+          הקלף נשמר בענן!{" "}
           <Link href="/collection" className="underline">
             לצפייה באוסף
           </Link>
+        </div>
+      )}
+
+      {error && (
+        <div className="rounded-lg border border-rose-700 bg-rose-950/60 p-3 text-sm text-rose-200">
+          שגיאה בשמירה: {error}
         </div>
       )}
 
@@ -85,8 +87,8 @@ export default function AddCardPage() {
           <div>
             <label className="mb-1 block text-sm text-slate-300">סט (Set)</label>
             <input
-              value={set}
-              onChange={(e) => setSet(e.target.value)}
+              value={setName}
+              onChange={(e) => setSetName(e.target.value)}
               placeholder="לדוגמה: Scarlet & Violet"
               className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white outline-none focus:border-amber-400"
             />
@@ -94,8 +96,8 @@ export default function AddCardPage() {
           <div>
             <label className="mb-1 block text-sm text-slate-300">מספר קלף</label>
             <input
-              value={number}
-              onChange={(e) => setNumber(e.target.value)}
+              value={cardNumber}
+              onChange={(e) => setCardNumber(e.target.value)}
               placeholder="לדוגמה: 006/165"
               className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white outline-none focus:border-amber-400"
             />
@@ -145,9 +147,10 @@ export default function AddCardPage() {
 
         <button
           type="submit"
-          className="w-full rounded-lg bg-amber-400 px-4 py-2.5 font-semibold text-slate-950 transition hover:bg-amber-300"
+          disabled={saving}
+          className="w-full rounded-lg bg-amber-400 px-4 py-2.5 font-semibold text-slate-950 transition hover:bg-amber-300 disabled:opacity-60"
         >
-          שמור קלף באוסף
+          {saving ? "שומר..." : "שמור קלף באוסף"}
         </button>
       </form>
     </div>
