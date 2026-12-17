@@ -1,8 +1,23 @@
-import { createClient } from "@supabase/supabase-js";
+export const RARITY_LABELS: Record<string, string> = {
+  Common: "נפוץ",
+  Uncommon: "לא נפוץ",
+  Rare: "נדיר",
+  "Holo Rare": "נדיר הולוגרפי",
+  "Ultra Rare": "נדיר במיוחד",
+  "Secret Rare": "נדיר סודי",
+};
 
-const supabaseUrl =
-  process.env.NEXT_PUBLIC_SUPABASE_URL || "https://placeholder.supabase.co";
-const supabaseAnonKey =
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "placeholder";
+export const CONDITION_LABELS: Record<string, string> = {
+  Mint: "מושלם (חדש)",
+  "Near Mint": "כמו חדש",
+  "Lightly Played": "משומש קלות",
+  Played: "משומש",
+};
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+export function rarityLabel(value: string) {
+  return RARITY_LABELS[value] || value;
+}
+
+export function conditionLabel(value: string) {
+  return CONDITION_LABELS[value] || value;
+}
