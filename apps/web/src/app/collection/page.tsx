@@ -13,6 +13,7 @@ type CardItem = {
   condition: string;
   quantity: number;
   price_ils: number;
+  image_url?: string;
 };
 
 export default function CollectionPage() {
@@ -127,32 +128,47 @@ export default function CollectionPage() {
           </Link>
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((card) => (
             <div
               key={card.id}
-              className="flex flex-col justify-between rounded-3xl border-4 border-amber-300 bg-white p-4 shadow"
+              className="flex flex-col justify-between overflow-hidden rounded-3xl border-4 border-amber-300 bg-white p-4 shadow"
             >
-              <div className="space-y-1">
-                <div className="flex items-start justify-between gap-2">
-                  <h2 className="text-lg font-black text-slate-900">
-                    {card.name}
-                  </h2>
-                  <span className="rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-black text-blue-700">
-                    x{card.quantity}
-                  </span>
+              <div className="space-y-3">
+                <div className="flex aspect-[3/4] w-full items-center justify-center overflow-hidden rounded-2xl bg-sky-50">
+                  {card.image_url ? (
+                    <img
+                      src={card.image_url}
+                      alt={card.name}
+                      className="h-full w-full object-contain"
+                    />
+                  ) : (
+                    <span className="text-5xl opacity-40">🃏</span>
+                  )}
                 </div>
-                <p className="text-sm font-semibold text-slate-600">
-                  {card.set_name || "ללא סט"}{" "}
-                  {card.card_number ? `· ${card.card_number}` : ""}
-                </p>
-                <p className="text-xs font-bold text-slate-500">
-                  {card.rarity} · {card.condition}
-                </p>
-                <p className="pt-1 text-base font-black text-emerald-600">
-                  ₪{Number(card.price_ils || 0).toLocaleString("he-IL")}
-                </p>
+
+                <div className="space-y-1">
+                  <div className="flex items-start justify-between gap-2">
+                    <h2 className="text-lg font-black text-slate-900">
+                      {card.name}
+                    </h2>
+                    <span className="rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-black text-blue-700">
+                      x{card.quantity}
+                    </span>
+                  </div>
+                  <p className="text-sm font-semibold text-slate-600">
+                    {card.set_name || "ללא סט"}{" "}
+                    {card.card_number ? `· ${card.card_number}` : ""}
+                  </p>
+                  <p className="text-xs font-bold text-slate-500">
+                    {card.rarity} · {card.condition}
+                  </p>
+                  <p className="pt-1 text-base font-black text-emerald-600">
+                    ₪{Number(card.price_ils || 0).toLocaleString("he-IL")}
+                  </p>
+                </div>
               </div>
+
               <button
                 onClick={() => handleDelete(card.id)}
                 className="mt-4 self-start text-xs font-bold text-rose-600 hover:text-rose-500"
