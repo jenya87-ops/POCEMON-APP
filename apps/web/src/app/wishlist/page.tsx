@@ -71,59 +71,70 @@ export default function WishlistPage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <h1 className="text-2xl font-bold">רשימת משאלות</h1>
+      <div className="rounded-3xl border-4 border-red-500 bg-white p-5 text-center shadow-md">
+        <h1 className="text-3xl font-black text-red-600">
+          רשימת המשאלות של ירדן ⭐
+        </h1>
+        <p className="mt-1 text-sm font-bold text-slate-600">
+          כתוב כאן את הקלפים שהכי תרצה להוסיף לאוסף!
+        </p>
+      </div>
 
       {error && (
-        <div className="rounded-lg border border-rose-700 bg-rose-950/60 p-3 text-sm text-rose-200">
+        <div className="rounded-2xl border-2 border-rose-500 bg-rose-100 p-3 text-sm font-bold text-rose-900">
           שגיאה: {error}
         </div>
       )}
 
       <form
         onSubmit={handleAdd}
-        className="grid gap-3 rounded-xl border border-slate-800 bg-slate-900 p-4 sm:grid-cols-3"
+        className="grid gap-3 rounded-3xl border-4 border-amber-400 bg-white p-4 shadow-md sm:grid-cols-3"
       >
         <input
           required
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="שם הקלף"
-          className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white outline-none focus:border-amber-400"
+          placeholder="שם הקלף (למשל Charizard)"
+          className="rounded-xl border-2 border-blue-200 bg-white px-3 py-2.5 text-sm font-medium text-slate-900 outline-none focus:border-amber-400"
         />
         <input
           value={note}
           onChange={(e) => setNote(e.target.value)}
           placeholder="הערה / מחיר יעד"
-          className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white outline-none focus:border-amber-400"
+          className="rounded-xl border-2 border-blue-200 bg-white px-3 py-2.5 text-sm font-medium text-slate-900 outline-none focus:border-amber-400"
         />
         <button
           type="submit"
-          className="rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-300"
+          className="rounded-xl border-b-4 border-amber-600 bg-amber-400 px-4 py-2.5 text-sm font-black text-slate-900 shadow hover:bg-amber-300"
         >
-          הוסף למשאלות
+          הוסף למשאלות ⭐
         </button>
       </form>
 
       {loading ? (
-        <p className="text-sm text-slate-400">טוען רשימה...</p>
+        <p className="text-center font-bold text-slate-600">טוען רשימה...</p>
       ) : items.length === 0 ? (
-        <p className="text-sm text-slate-400">רשימת המשאלות שלך ריקה כרגע.</p>
+        <div className="rounded-3xl border-4 border-dashed border-amber-300 bg-white p-8 text-center font-bold text-slate-600">
+          רשימת המשאלות ריקה כרגע — הוסף את הקלף החלומי הראשון!
+        </div>
       ) : (
-        <ul className="space-y-2">
+        <ul className="space-y-3">
           {items.map((item) => (
             <li
               key={item.id}
-              className="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-900 px-4 py-3"
+              className="flex items-center justify-between rounded-2xl border-3 border-amber-300 bg-white px-4 py-3 shadow"
             >
               <div>
-                <p className="font-medium text-white">{item.name}</p>
+                <p className="text-base font-black text-slate-900">
+                  ⭐ {item.name}
+                </p>
                 {item.note && (
-                  <p className="text-xs text-slate-400">{item.note}</p>
+                  <p className="text-xs font-bold text-slate-500">{item.note}</p>
                 )}
               </div>
               <button
                 onClick={() => handleDelete(item.id)}
-                className="text-xs text-rose-400 hover:text-rose-300"
+                className="rounded-lg bg-rose-100 px-3 py-1 text-xs font-bold text-rose-700 hover:bg-rose-200"
               >
                 הסר
               </button>
