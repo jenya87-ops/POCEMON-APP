@@ -39,6 +39,7 @@ export default function AddCardPage() {
   const [rarity, setRarity] = useState("Common");
   const [condition, setCondition] = useState("Near Mint");
   const [quantity, setQuantity] = useState(1);
+  const [priceIls, setPriceIls] = useState(0);
   const [preview, setPreview] = useState<string | null>(null);
   const [scanning, setScanning] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -71,6 +72,7 @@ export default function AddCardPage() {
         if (data.set_name) setCardSet(data.set_name);
         if (data.card_number) setCardNumber(data.card_number);
         if (data.rarity) setRarity(data.rarity);
+        if (typeof data.price_ils === "number") setPriceIls(data.price_ils);
         setMessage("זיהיתי את הקלף! בדוק שהפרטים נכונים ולחץ שמירה.");
       }
     } catch {
@@ -95,6 +97,7 @@ export default function AddCardPage() {
       rarity,
       condition,
       quantity: Math.max(1, quantity),
+      price_ils: Math.max(0, priceIls),
     });
 
     setSaving(false);
@@ -108,6 +111,7 @@ export default function AddCardPage() {
     setCardSet("");
     setCardNumber("");
     setQuantity(1);
+    setPriceIls(0);
     setPreview(null);
     setMessage(null);
     setSaved(true);
@@ -203,7 +207,7 @@ export default function AddCardPage() {
           </div>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className="mb-1 block text-sm font-bold text-slate-700">
               נדירות
@@ -236,6 +240,9 @@ export default function AddCardPage() {
               <option value="Played">Played</option>
             </select>
           </div>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className="mb-1 block text-sm font-bold text-slate-700">
               כמות
@@ -245,6 +252,18 @@ export default function AddCardPage() {
               min={1}
               value={quantity}
               onChange={(e) => setQuantity(Number(e.target.value))}
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-sm font-bold text-slate-700">
+              שווי משוער בשקלים (₪)
+            </label>
+            <input
+              type="number"
+              min={0}
+              value={priceIls}
+              onChange={(e) => setPriceIls(Number(e.target.value))}
               className={inputClass}
             />
           </div>
