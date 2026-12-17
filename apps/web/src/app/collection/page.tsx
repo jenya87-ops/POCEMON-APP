@@ -16,12 +16,36 @@ type CardItem = {
   image_url?: string;
 };
 
+async function fetchOfficialCardImage(name: string, cardNumber: string): Promise<string> {
+  const cleanName = name.replace(/"/g, "").trim();
+  const numPart = (cardNumber || "").split("/")[0]?.trim();
+  const queries = numPart
+    ? [`name:"${cleanName}" number:${numPart}`, `name:"${cleanName}"`]
+    : [`name:"${cleanName}"`];
+
+  for (const q of queries) {
+    try {
+      const url = `https://api.pokemontcg.io/v2/cards?q=${encodeURIComponent(q)}&pageSize=1`;
+      const res = await fetch(url);
+      if (!res.ok) continue;
+      const json = await res.json();
+      const img = json?.data?.[0]?.images?.large || json?.data?.[0]?.images?.small;
+      if (img) return String(img);
+    } catch {
+      // ממשיך לשאילתה הבאה
+    }
+  }
+  return "";
+}
+
 export default function CollectionPage() {
   const [cards, setCards] = useState<CardItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [rarityFilter, setRarityFilter] = useState("ALL");
+  const [selectedCard, setSelectedCard] = useState<CardItem | null>(null);
+  const [fetchingId, setFetchingId] = useState<string | null>(null);
 
   useEffect(() => {
     async function loadCards() {
@@ -53,6 +77,36 @@ export default function CollectionPage() {
     }
 
     setCards((prev) => prev.filter((card) => card.id !== id));
+    if (selectedCard?.id === id) setSelectedCard(null);
+  }
+
+  async function handleLoadImage(card: CardItem) {
+    setFetchingId(card.id);
+    setError(null);
+    const imgUrl = await fetchOfficialCardImage(card.name, card.card_number);
+
+    if (!imgUrl) {
+      setError(`לא נמצאה תמונה רשמית עבור ${card.name}.`);
+      setFetchingId(null);
+      return;
+    }
+
+    const { error: updateError } = await supabase
+      .from("cards")
+      .update({ image_url: imgUrl })
+      .eq("id", card.id);
+
+    if (updateError) {
+      setError(updateError.message);
+    } else {
+      setCards((prev) =>
+        prev.map((c) => (c.id === card.id ? { ...c, image_url: imgUrl } : c))
+      );
+      if (selectedCard?.id === card.id) {
+        setSelectedCard({ ...card, image_url: imgUrl });
+      }
+    }
+    setFetchingId(null);
   }
 
   const filtered = cards.filter((card) => {
@@ -71,28 +125,28 @@ export default function CollectionPage() {
   );
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border-4 border-blue-400 bg-white p-5 shadow-md">
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border-4 border-blue-400 bg-white p-4 shadow-md">
         <div>
           <h1 className="text-2xl font-black text-blue-700">האוסף שלי 🃏</h1>
           <p className="text-sm font-bold text-slate-600">
             {cards.length} קלפים שונים · {totalQuantity} יחידות
           </p>
-          <p className="mt-1 text-base font-black text-emerald-600">
+          <p className="mt-0.5 text-base font-black text-emerald-600">
             שווי האוסף המשוער: ₪{totalValueIls.toLocaleString("he-IL")}
           </p>
         </div>
         <Link
           href="/add"
-          className="rounded-2xl bg-amber-400 px-5 py-2.5 text-sm font-black text-slate-900 shadow hover:bg-amber-300"
+          className="rounded-2xl bg-amber-400 px-4 py-2 text-sm font-black text-slate-900 shadow hover:bg-amber-300"
         >
-          + סריקה והוספת קלף
+          + סריקה והוספה
         </Link>
       </div>
 
       {error && (
         <div className="rounded-2xl border-2 border-rose-500 bg-rose-100 p-3 text-sm font-bold text-rose-900">
-          שגיאה בטעינה: {error}
+          {error}
         </div>
       )}
 
@@ -128,14 +182,18 @@ export default function CollectionPage() {
           </Link>
         </div>
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
           {filtered.map((card) => (
             <div
               key={card.id}
-              className="flex flex-col justify-between overflow-hidden rounded-3xl border-4 border-amber-300 bg-white p-4 shadow"
+              className="flex flex-col justify-between overflow-hidden rounded-2xl border-3 border-amber-300 bg-white p-2.5 shadow transition hover:shadow-md"
             >
-              <div className="space-y-3">
-                <div className="flex aspect-[3/4] w-full items-center justify-center overflow-hidden rounded-2xl bg-sky-50">
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedCard(card)}
+                  className="flex aspect-[2.5/3.5] w-full cursor-pointer items-center justify-center overflow-hidden rounded-xl bg-sky-50"
+                >
                   {card.image_url ? (
                     <img
                       src={card.image_url}
@@ -143,40 +201,100 @@ export default function CollectionPage() {
                       className="h-full w-full object-contain"
                     />
                   ) : (
-                    <span className="text-5xl opacity-40">🃏</span>
+                    <span className="text-4xl opacity-40">🃏</span>
                   )}
-                </div>
+                </button>
 
-                <div className="space-y-1">
-                  <div className="flex items-start justify-between gap-2">
-                    <h2 className="text-lg font-black text-slate-900">
+                <div className="mt-2 space-y-0.5">
+                  <div className="flex items-start justify-between gap-1">
+                    <h2 className="truncate text-sm font-black text-slate-900">
                       {card.name}
                     </h2>
-                    <span className="rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-black text-blue-700">
+                    <span className="shrink-0 rounded-full bg-blue-100 px-1.5 py-0.5 text-[10px] font-black text-blue-700">
                       x{card.quantity}
                     </span>
                   </div>
-                  <p className="text-sm font-semibold text-slate-600">
-                    {card.set_name || "ללא סט"}{" "}
-                    {card.card_number ? `· ${card.card_number}` : ""}
+                  <p className="truncate text-[11px] font-semibold text-slate-500">
+                    {card.card_number || card.set_name || "ללא סט"}
                   </p>
-                  <p className="text-xs font-bold text-slate-500">
-                    {card.rarity} · {card.condition}
-                  </p>
-                  <p className="pt-1 text-base font-black text-emerald-600">
+                  <p className="text-sm font-black text-emerald-600">
                     ₪{Number(card.price_ils || 0).toLocaleString("he-IL")}
                   </p>
                 </div>
               </div>
 
-              <button
-                onClick={() => handleDelete(card.id)}
-                className="mt-4 self-start text-xs font-bold text-rose-600 hover:text-rose-500"
-              >
-                הסר מהאוסף
-              </button>
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-1">
+                {!card.image_url && (
+                  <button
+                    type="button"
+                    disabled={fetchingId === card.id}
+                    onClick={() => handleLoadImage(card)}
+                    className="rounded-lg bg-sky-500 px-2 py-1 text-[11px] font-bold text-white hover:bg-sky-400 disabled:opacity-50"
+                  >
+                    {fetchingId === card.id ? "טוען..." : "הבא תמונה"}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => handleDelete(card.id)}
+                  className="text-[11px] font-bold text-rose-600 hover:text-rose-500"
+                >
+                  הסר
+                </button>
+              </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {selectedCard && (
+        <div
+          onClick={() => setSelectedCard(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-sm rounded-3xl border-4 border-amber-400 bg-white p-4 shadow-2xl"
+          >
+            <div className="mb-2 flex items-center justify-between">
+              <h2 className="text-xl font-black text-slate-900">
+                {selectedCard.name}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setSelectedCard(null)}
+                className="rounded-full bg-slate-200 px-3 py-1 text-sm font-black text-slate-800 hover:bg-slate-300"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="flex aspect-[2.5/3.5] w-full items-center justify-center overflow-hidden rounded-2xl bg-sky-50">
+              {selectedCard.image_url ? (
+                <img
+                  src={selectedCard.image_url}
+                  alt={selectedCard.name}
+                  className="h-full w-full object-contain"
+                />
+              ) : (
+                <span className="text-6xl opacity-40">🃏</span>
+              )}
+            </div>
+
+            <div className="mt-3 space-y-1 text-center">
+              <p className="text-sm font-bold text-slate-600">
+                {selectedCard.set_name || "ללא סט"}{" "}
+                {selectedCard.card_number ? `· ${selectedCard.card_number}` : ""}
+              </p>
+              <p className="text-xs font-bold text-slate-500">
+                {selectedCard.rarity} · {selectedCard.condition} · כמות:{" "}
+                {selectedCard.quantity}
+              </p>
+              <p className="pt-1 text-lg font-black text-emerald-600">
+                ₪{Number(selectedCard.price_ils || 0).toLocaleString("he-IL")}
+              </p>
+            </div>
+          </div>
         </div>
       )}
     </div>
