@@ -7,7 +7,11 @@ import { supabase } from "@/lib/supabase";
 const inputClass =
   "w-full rounded-xl border-2 border-blue-200 bg-white px-4 py-2.5 text-base font-medium text-slate-900 outline-none focus:border-amber-400";
 
-function resizeImage(file: File, maxWidth: number, quality: number): Promise<string> {
+function resizeImage(
+  file: File,
+  maxWidth: number,
+  quality: number
+): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onerror = () => reject(new Error("שגיאה בקריאת הקובץ"));
@@ -76,8 +80,12 @@ export default function AddCardPage() {
         if (data.card_number) setCardNumber(data.card_number);
         if (data.rarity) setRarity(data.rarity);
         if (typeof data.price_ils === "number") setPriceIls(data.price_ils);
-        if (data.image_url) setImageUrl(data.image_url);
-        setMessage("זיהיתי את הקלף והכנתי תמונה! בדוק ולחץ שמירה.");
+        if (data.image_url) {
+          setImageUrl(data.image_url);
+          setMessage("זיהיתי את הקלף וטענתי תמונה רשמית חדה! בדוק ולחץ שמירה.");
+        } else {
+          setMessage("זיהיתי את הקלף ושמרתי את הצילום! בדוק ולחץ שמירה.");
+        }
       }
     } catch {
       setError("לא הצלחתי לסרוק את התמונה.");
@@ -144,7 +152,7 @@ export default function AddCardPage() {
           <img
             src={imageUrl}
             alt="תצוגה מקדימה של הקלף"
-            className="mx-auto mt-4 max-h-56 rounded-2xl border-2 border-slate-200 object-contain"
+            className="mx-auto mt-4 max-h-64 rounded-2xl border-2 border-slate-200 object-contain"
           />
         )}
       </div>
@@ -195,7 +203,7 @@ export default function AddCardPage() {
             <input
               value={cardSet}
               onChange={(e) => setCardSet(e.target.value)}
-              placeholder="Scarlet & Violet"
+              placeholder="Silver Tempest"
               className={inputClass}
             />
           </div>
@@ -206,7 +214,7 @@ export default function AddCardPage() {
             <input
               value={cardNumber}
               onChange={(e) => setCardNumber(e.target.value)}
-              placeholder="025/165"
+              placeholder="118/195"
               className={inputClass}
             />
           </div>
