@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { CONDITION_LABELS, RARITY_LABELS } from "@/lib/labels";
 
 const inputClass =
   "w-full rounded-xl border-2 border-blue-200 bg-white px-4 py-2.5 text-base font-medium text-slate-900 outline-none focus:border-amber-400";
@@ -256,7 +257,7 @@ export default function AddCardPage() {
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className="mb-1 block text-sm font-bold text-slate-700">
-              סט (Set)
+              סט
             </label>
             <input
               value={cardSet}
@@ -288,12 +289,11 @@ export default function AddCardPage() {
               onChange={(e) => setRarity(e.target.value)}
               className={inputClass}
             >
-              <option value="Common">Common</option>
-              <option value="Uncommon">Uncommon</option>
-              <option value="Rare">Rare</option>
-              <option value="Holo Rare">Holo Rare</option>
-              <option value="Ultra Rare">Ultra Rare</option>
-              <option value="Secret Rare">Secret Rare</option>
+              {Object.entries(RARITY_LABELS).map(([val, label]) => (
+                <option key={val} value={val}>
+                  {label}
+                </option>
+              ))}
             </select>
           </div>
           <div>
@@ -305,10 +305,11 @@ export default function AddCardPage() {
               onChange={(e) => setCondition(e.target.value)}
               className={inputClass}
             >
-              <option value="Mint">Mint</option>
-              <option value="Near Mint">Near Mint</option>
-              <option value="Lightly Played">Lightly Played</option>
-              <option value="Played">Played</option>
+              {Object.entries(CONDITION_LABELS).map(([val, label]) => (
+                <option key={val} value={val}>
+                  {label}
+                </option>
+              ))}
             </select>
           </div>
         </div>
