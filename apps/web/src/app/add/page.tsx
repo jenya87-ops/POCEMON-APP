@@ -4,6 +4,9 @@ import Link from "next/link";
 import { useState } from "react";
 import { supabase } from "@/lib/supabase";
 
+const inputClass =
+  "w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white outline-none focus:border-amber-400";
+
 export default function AddCardPage() {
   const [name, setName] = useState("");
   const [cardSet, setCardSet] = useState("");
@@ -79,7 +82,7 @@ export default function AddCardPage() {
               setSaved(false);
             }}
             placeholder="לדוגמה: Charizard"
-            className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white outline-none focus:border-amber-400"
+            className={inputClass}
           />
         </div>
 
@@ -89,8 +92,8 @@ export default function AddCardPage() {
             <input
               value={cardSet}
               onChange={(e) => setCardSet(e.target.value)}
-              placeholder="לדוגמה: Scarlet & Violet"
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white outline-none focus:border-amber-400"
+              placeholder="Scarlet & Violet"
+              className={inputClass}
             />
           </div>
           <div>
@@ -98,5 +101,61 @@ export default function AddCardPage() {
             <input
               value={cardNumber}
               onChange={(e) => setCardNumber(e.target.value)}
-              placeholder="לדוגמה: 006/165"
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white outline-none focus:
+              placeholder="006/165"
+              className={inputClass}
+            />
+          </div>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-3">
+          <div>
+            <label className="mb-1 block text-sm text-slate-300">נדירות</label>
+            <select
+              value={rarity}
+              onChange={(e) => setRarity(e.target.value)}
+              className={inputClass}
+            >
+              <option value="Common">Common</option>
+              <option value="Uncommon">Uncommon</option>
+              <option value="Rare">Rare</option>
+              <option value="Holo Rare">Holo Rare</option>
+              <option value="Ultra Rare">Ultra Rare</option>
+              <option value="Secret Rare">Secret Rare</option>
+            </select>
+          </div>
+          <div>
+            <label className="mb-1 block text-sm text-slate-300">מצב</label>
+            <select
+              value={condition}
+              onChange={(e) => setCondition(e.target.value)}
+              className={inputClass}
+            >
+              <option value="Mint">Mint</option>
+              <option value="Near Mint">Near Mint</option>
+              <option value="Lightly Played">Lightly Played</option>
+              <option value="Played">Played</option>
+            </select>
+          </div>
+          <div>
+            <label className="mb-1 block text-sm text-slate-300">כמות</label>
+            <input
+              type="number"
+              min={1}
+              value={quantity}
+              onChange={(e) => setQuantity(Number(e.target.value))}
+              className={inputClass}
+            />
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          disabled={saving}
+          className="w-full rounded-lg bg-amber-400 px-4 py-2.5 font-semibold text-slate-950 transition hover:bg-amber-300 disabled:opacity-60"
+        >
+          {saving ? "שומר..." : "שמור קלף באוסף"}
+        </button>
+      </form>
+    </div>
+  );
+}
