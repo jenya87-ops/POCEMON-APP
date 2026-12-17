@@ -7,7 +7,7 @@ import { supabase } from "@/lib/supabase";
 const inputClass =
   "w-full rounded-xl border-2 border-blue-200 bg-white px-4 py-2.5 text-base font-medium text-slate-900 outline-none focus:border-amber-400";
 
-function resizeImageToBase64(file: File): Promise<string> {
+function resizeImage(file: File, maxWidth: number, quality: number): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onerror = () => reject(new Error("שגיאה בקריאת הקובץ"));
@@ -15,7 +15,6 @@ function resizeImageToBase64(file: File): Promise<string> {
       const img = new Image();
       img.onerror = () => reject(new Error("שגיאה בטעינת התמונה"));
       img.onload = () => {
-        const maxWidth = 1024;
         const scale = Math.min(1, maxWidth / img.width);
         const canvas = document.createElement("canvas");
         canvas.width = Math.round(img.width * scale);
@@ -23,8 +22,7 @@ function resizeImageToBase64(file: File): Promise<string> {
         const ctx = canvas.getContext("2d");
         if (!ctx) return reject(new Error("שגיאה בעיבוד התמונה"));
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
-        resolve(dataUrl.split(",")[1] || "");
+        resolve(canvas.toDataURL("image/jpeg", quality));
       };
       img.src = String(reader.result);
     };
@@ -40,7 +38,7 @@ export default function AddCardPage() {
   const [condition, setCondition] = useState("Near Mint");
   const [quantity, setQuantity] = useState(1);
   const [priceIls, setPriceIls] = useState(0);
-  const [preview, setPreview] = useState<string | null>(null);
+  const [imageUrl, setImageUrl] = useState("");
   const [scanning, setScanning] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -51,14 +49,19 @@ export default function AddCardPage() {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    setPreview(URL.createObjectURL(file));
     setScanning(true);
     setError(null);
     setMessage(null);
     setSaved(false);
 
     try {
-      const imageBase64 = await resizeImageToBase64(file);
+      const [scanDataUrl, thumbDataUrl] = await Promise.all([
+        resizeImage(file, 1024, 0.82),
+        resizeImage(file, 420, 0.72),
+      ]);
+      setImageUrl(thumbDataUrl);
+
+      const imageBase64 = scanDataUrl.split(",")[1] || "";
       const res = await fetch("/api/scan", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -73,7 +76,7 @@ export default function AddCardPage() {
         if (data.card_number) setCardNumber(data.card_number);
         if (data.rarity) setRarity(data.rarity);
         if (typeof data.price_ils === "number") setPriceIls(data.price_ils);
-        setMessage("זיהיתי את הקלף! בדוק שהפרטים נכונים ולחץ שמירה.");
+        setMessage("זיהיתי את הקלף והכנתי תמונה! בדוק ולחץ שמירה.");
       }
     } catch {
       setError("לא הצלחתי לסרוק את התמונה.");
@@ -98,6 +101,7 @@ export default function AddCardPage() {
       condition,
       quantity: Math.max(1, quantity),
       price_ils: Math.max(0, priceIls),
+      image_url: imageUrl.trim(),
     });
 
     setSaving(false);
@@ -112,7 +116,7 @@ export default function AddCardPage() {
     setCardNumber("");
     setQuantity(1);
     setPriceIls(0);
-    setPreview(null);
+    setImageUrl("");
     setMessage(null);
     setSaved(true);
   }
@@ -135,9 +139,9 @@ export default function AddCardPage() {
             className="hidden"
           />
         </label>
-        {preview && (
+        {imageUrl && (
           <img
-            src={preview}
+            src={imageUrl}
             alt="תצוגה מקדימה של הקלף"
             className="mx-auto mt-4 max-h-56 rounded-2xl border-2 border-slate-200 object-contain"
           />
@@ -152,7 +156,7 @@ export default function AddCardPage() {
 
       {saved && (
         <div className="rounded-2xl border-2 border-emerald-500 bg-emerald-100 p-3 text-sm font-bold text-emerald-900">
-          יש! הקלף נשמר באוסף!{" "}
+          יש! הקלף והתמונה נשמרו!{" "}
           <Link href="/collection" className="underline">
             לצפייה באוסף שלי
           </Link>
@@ -267,6 +271,18 @@ export default function AddCardPage() {
               className={inputClass}
             />
           </div>
+        </div>
+
+        <div>
+          <label className="mb-1 block text-sm font-bold text-slate-700">
+            קישור לתמונה מהאינטרנט (לא חובה אם צילמת)
+          </label>
+          <input
+            value={imageUrl}
+            onChange={(e) => setImageUrl(e.target.value)}
+            placeholder="https://..."
+            className={inputClass}
+          />
         </div>
 
         <button
