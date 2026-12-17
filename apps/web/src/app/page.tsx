@@ -5,35 +5,44 @@ const quickActions = [
     href: "/add",
     emoji: "📸",
     title: "סרוק או הוסף קלף",
-    desc: "צלם קלף וה-AI יזהה את השם, הסט והנדירות!",
-    color: "from-amber-300 to-yellow-400 border-amber-500",
+    desc: "צלם קלף וה-AI יזהה את השם, הסט, המחיר והתמונה!",
+    style: "from-amber-300 to-yellow-400 border-amber-500",
   },
   {
     href: "/collection",
     emoji: "🃏",
     title: "האוסף שלי",
-    desc: "כל הקלפים שלך במקום אחד עם חיפוש וסינון.",
-    color: "from-sky-300 to-blue-400 border-blue-500",
+    desc: "כל הקלפים של ירדן במקום אחד עם חיפוש, תמונות ושווי!",
+    style: "from-sky-300 to-blue-400 border-blue-600",
   },
   {
     href: "/wishlist",
     emoji: "⭐",
     title: "רשימת משאלות",
-    desc: "הקלפים הכי שווים שתרצה להשיג בהמשך!",
-    color: "from-rose-300 to-red-400 border-red-500",
+    desc: "הקלפים הכי מגניבים שירדן רוצה להשיג בהמשך!",
+    style: "from-rose-300 to-red-400 border-red-600",
   },
 ];
 
 export default function HomePage() {
   return (
     <div className="space-y-8">
-      <section className="rounded-3xl border-4 border-blue-500 bg-white p-6 text-center shadow-lg">
+      <section className="relative overflow-hidden rounded-3xl border-4 border-blue-600 bg-white p-6 text-center shadow-xl sm:p-8">
+        <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full border-4 border-amber-400 bg-red-600 text-3xl shadow-md">
+          ⚡
+        </div>
         <h1 className="text-3xl font-black text-blue-700 sm:text-4xl">
-          ברוכים הבאים לפוקי-אוסף! ⚡
+          אוסף קלפי פוקימון של ירדן
         </h1>
-        <p className="mt-2 text-lg font-medium text-slate-600">
-          צלם קלפים, שמור את האוסף שלך וראה איזה קלפים נדירים יש לך!
+        <p className="mx-auto mt-2 max-w-md text-base font-bold text-slate-600 sm:text-lg">
+          צלם קלפים, בנה את האוסף הכי שווה, וגלה איזה קלפים נדירים יש לך!
         </p>
+        <Link
+          href="/add"
+          className="mt-5 inline-block rounded-2xl border-b-4 border-amber-600 bg-amber-400 px-7 py-3 text-lg font-black text-slate-900 shadow-md transition hover:bg-amber-300"
+        >
+          סרוק קלף חדש 📸
+        </Link>
       </section>
 
       <section className="grid gap-5 sm:grid-cols-3">
@@ -41,13 +50,13 @@ export default function HomePage() {
           <Link
             key={card.href}
             href={card.href}
-            className={`rounded-3xl border-4 bg-gradient-to-b p-6 text-center shadow-md transition hover:-translate-y-1 hover:shadow-xl ${card.color}`}
+            className={`rounded-3xl border-4 bg-gradient-to-b p-6 text-center shadow-lg transition hover:-translate-y-1.5 hover:shadow-xl ${card.style}`}
           >
-            <div className="text-5xl">{card.emoji}</div>
+            <div className="text-5xl drop-shadow">{card.emoji}</div>
             <h2 className="mt-3 text-xl font-black text-slate-900">
               {card.title}
             </h2>
-            <p className="mt-2 text-sm font-semibold text-slate-800">
+            <p className="mt-2 text-sm font-bold text-slate-800">
               {card.desc}
             </p>
           </Link>
