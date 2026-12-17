@@ -76,6 +76,7 @@ export default function AddCardPage() {
         if (data.card_number) setCardNumber(data.card_number);
         if (data.rarity) setRarity(data.rarity);
         if (typeof data.price_ils === "number") setPriceIls(data.price_ils);
+        if (data.image_url) setImageUrl(data.image_url);
         setMessage("זיהיתי את הקלף והכנתי תמונה! בדוק ולחץ שמירה.");
       }
     } catch {
