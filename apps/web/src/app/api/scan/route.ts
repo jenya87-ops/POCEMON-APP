@@ -32,7 +32,7 @@ export async function POST(req: Request) {
     }
 
     const prompt =
-      'Identify this Pokemon TCG card. Return ONLY valid JSON with keys: "name" (English Pokemon/card name), "set_name" (set name if visible else ""), "card_number" (e.g. "006/165" if visible else ""), "rarity" (one of: Common, Uncommon, Rare, Holo Rare, Ultra Rare, Secret Rare).';
+      'Identify this Pokemon TCG card. Return ONLY valid JSON with keys: "name" (English Pokemon/card name), "set_name" (set name if visible else ""), "card_number" (e.g. "006/165" if visible else ""), "rarity" (one of: Common, Uncommon, Rare, Holo Rare, Ultra Rare, Secret Rare), "price_ils" (rough estimated market value for an ungraded Near Mint copy in Israeli Shekels as a number, or 0 if unsure).';
 
     const res = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`,
@@ -74,17 +74,20 @@ export async function POST(req: Request) {
       set_name?: string;
       card_number?: string;
       rarity?: string;
+      price_ils?: number;
     };
 
     const rarity = ALLOWED_RARITIES.includes(parsed.rarity || "")
       ? parsed.rarity
       : "Common";
+    const priceIls = Math.max(0, Number(parsed.price_ils) || 0);
 
     return NextResponse.json({
       name: parsed.name || "",
       set_name: parsed.set_name || "",
       card_number: parsed.card_number || "",
       rarity,
+      price_ils: Math.round(priceIls),
     });
   } catch {
     return NextResponse.json(
