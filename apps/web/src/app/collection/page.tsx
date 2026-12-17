@@ -2,41 +2,61 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase";
 
 type CardItem = {
   id: string;
   name: string;
-  set: string;
-  number: string;
+  set_name: string;
+  card_number: string;
   rarity: string;
   condition: string;
   quantity: number;
 };
 
-const STORAGE_KEY = "pokemon-cards";
-
 export default function CollectionPage() {
   const [cards, setCards] = useState<CardItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [rarityFilter, setRarityFilter] = useState("ALL");
 
   useEffect(() => {
-    const saved: CardItem[] = JSON.parse(
-      localStorage.getItem(STORAGE_KEY) || "[]"
-    );
-    setCards(saved);
+    async function loadCards() {
+      const { data, error: fetchError } = await supabase
+        .from("cards")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (fetchError) {
+        setError(fetchError.message);
+      } else {
+        setCards((data as CardItem[]) || []);
+      }
+      setLoading(false);
+    }
+
+    loadCards();
   }, []);
 
-  function handleDelete(id: string) {
-    const updated = cards.filter((card) => card.id !== id);
-    setCards(updated);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+  async function handleDelete(id: string) {
+    const { error: deleteError } = await supabase
+      .from("cards")
+      .delete()
+      .eq("id", id);
+
+    if (deleteError) {
+      setError(deleteError.message);
+      return;
+    }
+
+    setCards((prev) => prev.filter((card) => card.id !== id));
   }
 
   const filtered = cards.filter((card) => {
     const matchesSearch =
       card.name.toLowerCase().includes(search.toLowerCase()) ||
-      card.set.toLowerCase().includes(search.toLowerCase());
+      (card.set_name || "").toLowerCase().includes(search.toLowerCase());
     const matchesRarity =
       rarityFilter === "ALL" || card.rarity === rarityFilter;
     return matchesSearch && matchesRarity;
@@ -61,6 +81,12 @@ export default function CollectionPage() {
         </Link>
       </div>
 
+      {error && (
+        <div className="rounded-lg border border-rose-700 bg-rose-950/60 p-3 text-sm text-rose-200">
+          שגיאה בטעינה: {error}
+        </div>
+      )}
+
       <div className="grid gap-3 sm:grid-cols-3">
         <input
           value={search}
@@ -83,7 +109,9 @@ export default function CollectionPage() {
         </select>
       </div>
 
-      {filtered.length === 0 ? (
+      {loading ? (
+        <p className="text-sm text-slate-400">טוען קלפים מהענן...</p>
+      ) : filtered.length === 0 ? (
         <div className="rounded-xl border border-dashed border-slate-700 p-10 text-center text-slate-400">
           אין עדיין קלפים להצגה.{" "}
           <Link href="/add" className="text-amber-400 underline">
@@ -107,7 +135,8 @@ export default function CollectionPage() {
                   </span>
                 </div>
                 <p className="text-sm text-slate-400">
-                  {card.set || "ללא סט"} {card.number ? `· ${card.number}` : ""}
+                  {card.set_name || "ללא סט"}{" "}
+                  {card.card_number ? `· ${card.card_number}` : ""}
                 </p>
                 <p className="text-xs text-slate-300">
                   {card.rarity} · {card.condition}
