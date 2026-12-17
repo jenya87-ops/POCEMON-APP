@@ -310,13 +310,13 @@ export default function CollectionPage() {
       {selectedCard && (
         <div
           onClick={() => setSelectedCard(null)}
-          className="fixed inset-0 z-40 flex items-center justify-center bg-black/75 p-4"
+          className="fixed inset-0 z-40 flex items-center justify-center bg-black/75 p-3"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-sm rounded-3xl border-4 border-amber-400 bg-white p-4 shadow-2xl"
+            className="flex max-h-[90vh] w-full max-w-sm flex-col overflow-y-auto rounded-3xl border-4 border-amber-400 bg-white p-4 shadow-2xl"
           >
-            <div className="mb-2 flex items-center justify-between">
+            <div className="mb-2 flex shrink-0 items-center justify-between">
               <h2 className="text-xl font-black text-slate-900">
                 {selectedCard.name}
               </h2>
@@ -329,19 +329,19 @@ export default function CollectionPage() {
               </button>
             </div>
 
-            <div className="flex aspect-[2.5/3.5] w-full items-center justify-center overflow-hidden rounded-2xl bg-sky-50">
+            <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-2xl bg-sky-50 p-1">
               {selectedCard.image_url ? (
                 <img
                   src={selectedCard.image_url}
                   alt={selectedCard.name}
-                  className="h-full w-full object-contain"
+                  className="max-h-[55vh] w-auto object-contain"
                 />
               ) : (
-                <span className="text-6xl opacity-40">🃏</span>
+                <span className="py-10 text-6xl opacity-40">🃏</span>
               )}
             </div>
 
-            <div className="mt-3 space-y-1 text-center">
+            <div className="mt-3 shrink-0 space-y-1 text-center">
               <p className="text-sm font-bold text-slate-600">
                 {selectedCard.set_name || "ללא סט"}{" "}
                 {selectedCard.card_number ? `· ${selectedCard.card_number}` : ""}
@@ -351,7 +351,7 @@ export default function CollectionPage() {
                 {conditionLabel(selectedCard.condition)} · כמות:{" "}
                 {selectedCard.quantity}
               </p>
-              <p className="pt-1 text-lg font-black text-emerald-600">
+              <p className="pt-0.5 text-lg font-black text-emerald-600">
                 ₪{Number(selectedCard.price_ils || 0).toLocaleString("he-IL")}
               </p>
               <button
